@@ -1,0 +1,48 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAdmin() {
+      return request.auth != null && request.auth.token.email == 'alikarataskula@gmail.com';
+    }
+
+    match /users/{userId} {
+      allow read, create: if request.auth != null;
+      allow update: if request.auth.uid == userId;
+      allow delete: if false;
+    }
+
+    match /feedbacks/{feedbackId} {
+      // Kullanıcıların anket oluşturmasına, güncellemesine ve kendi anketini ID ile görmesine izin ver
+      allow create, update, get: if true;
+      // Sadece admin tüm listeyi görebilir ve silebilir
+      allow list, delete: if isAdmin();
+    }
+
+    match /places/{placeId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+    match /routes/{routeId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+    match /stories/{storyId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+    match /brochures/{brochureId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+    match /menu-items/{menuItemId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+    match /experience-items/{itemId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+  }
+}
